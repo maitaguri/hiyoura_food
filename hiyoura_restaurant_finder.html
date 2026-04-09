@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>ひようら飯、どこ行く？</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #ffffff;
+      --bg-secondary: #f5f5f4;
+      --text: #1a1a1a;
+      --text-secondary: #6b6b6b;
+      --border: rgba(0,0,0,0.12);
+      --border-secondary: rgba(0,0,0,0.22);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+      --keio-blue: #003087;
+      --keio-red: #CC0000;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1c1c1e;
+        --bg-secondary: #2c2c2e;
+        --text: #f2f2f7;
+        --text-secondary: #aeaeb2;
+        --border: rgba(255,255,255,0.12);
+        --border-secondary: rgba(255,255,255,0.22);
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 430px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      padding: 20px 0 16px;
+      border-bottom: 0.5px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .keio-bar {
+      height: 3px;
+      background: linear-gradient(90deg, var(--keio-blue) 50%, var(--keio-red) 50%);
+      border-radius: 2px;
+      margin: 8px auto;
+      width: 80px;
+    }
+    .header h1 {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 4px;
+    }
+    .header p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+    .time-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      background: var(--bg-secondary);
+      border: 0.5px solid var(--border);
+      border-radius: 20px;
+      padding: 5px 14px;
+      margin-top: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+    .time-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #3B6D11;
+      display: inline-block;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* ── Sections ── */
+    .section { margin-bottom: 16px; }
+    .section-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin-bottom: 8px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* ── Toggles ── */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--bg-secondary);
+      border-radius: var(--radius-md);
+      border: 0.5px solid var(--border);
+      margin-bottom: 8px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.1s;
+    }
+    .toggle-row:active { background: rgba(0,0,0,0.08); }
+    .toggle-row input[type=checkbox] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--keio-blue);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .toggle-row span { font-size: 15px; color: var(--text); }
+
+    /* ── Number input ── */
+    .number-input {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--bg-secondary);
+      border-radius: var(--radius-md);
+      border: 0.5px solid var(--border);
+    }
+    .number-input label {
+      font-size: 15px;
+      color: var(--text);
+      flex: 1;
+    }
+    .number-input input {
+      width: 72px;
+      padding: 8px 10px;
+      border: 0.5px solid var(--border-secondary);
+      border-radius: var(--radius-md);
+      font-size: 17px;
+      font-weight: 600;
+      text-align: center;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-appearance: none;
+    }
+    .number-input input:focus {
+      outline: none;
+      border-color: var(--keio-blue);
+      box-shadow: 0 0 0 3px rgba(0,48,135,0.15);
+    }
+
+    /* ── Buttons ── */
+    .btn-primary {
+      width: 100%;
+      padding: 17px;
+      font-size: 18px;
+      font-weight: 600;
+      border: none;
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      margin: 6px 0;
+      transition: transform 0.12s, opacity 0.12s;
+      color: #ffffff;
+      background: var(--keio-blue);
+      -webkit-tap-highlight-color: transparent;
+      letter-spacing: 0.02em;
+    }
+    .btn-primary:active { transform: scale(0.97); opacity: 0.88; }
+
+    .btn-list {
+      width: 100%;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 500;
+      border-radius: var(--radius-md);
+      border: 0.5px solid var(--border-secondary);
+      background: var(--bg-secondary);
+      color: var(--text);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: opacity 0.1s;
+    }
+    .btn-list:active { opacity: 0.7; }
+
+    /* ── Cards ── */
+    .results { margin-top: 20px; }
+
+    .result-card {
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .result-card.featured {
+      border: 2px solid var(--keio-blue);
+      box-shadow: 0 2px 12px rgba(0,48,135,0.12);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .lucky-tag {
+      display: inline-block;
+      font-size: 11px;
+      background: #E6F1FB;
+      color: #185FA5;
+      padding: 2px 8px;
+      border-radius: 20px;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    /* タップ→Google Maps */
+    .card-name-link {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--keio-blue);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border-bottom: 1.5px dashed var(--keio-blue);
+      padding-bottom: 1px;
+    }
+    .card-name-link:active { opacity: 0.65; }
+
+    .badges {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      flex-shrink: 0;
+      max-width: 140px;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 20px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-ramen   { background: #FCEBEB; color: #A32D2D; }
+    .badge-table   { background: #E6F1FB; color: #185FA5; }
+    .badge-takeout { background: #FAEEDA; color: #854F0B; }
+    .badge-open    { background: #EAF3DE; color: #3B6D11; }
+    .badge-closed  { background: #FCEBEB; color: #A32D2D; }
+    .badge-unknown { background: #F1EFE8; color: #5F5E5A; }
+
+    .card-genre {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .divider {
+      height: 0.5px;
+      background: var(--border);
+      margin: 8px 0;
+    }
+    .card-hours {
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .card-seats {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-secondary);
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    /* footer */
+    .footer {
+      text-align: center;
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 0.5px solid var(--border);
+      font-size: 12px;
+      color: var(--text-secondary);
+      padding-bottom: 32px;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="keio-bar"></div>
+    <h1>ひようら飯、どこ行く？</h1>
+    <p>日吉キャンパス周辺の飲食店を検索</p>
+    <div class="time-chip">
+      <span class="time-dot"></span>
+      <span id="clock">読み込み中...</span>
+    </div>
+    <div class="keio-bar"></div>
+  </div>
+
+  <!-- フィルター -->
+  <div class="section">
+    <div class="section-label">条件を選ぶ</div>
+
+    <label class="toggle-row">
+      <input type="checkbox" id="noRamen">
+      <span>🍜 ラーメンを除外する</span>
+    </label>
+
+    <label class="toggle-row">
+      <input type="checkbox" id="needTable">
+      <span>🪑 テーブル席が必須</span>
+    </label>
+
+    <label class="toggle-row">
+      <input type="checkbox" id="openOnly">
+      <span>🟢 営業中のみ表示</span>
+    </label>
+  </div>
+
+  <div class="section">
+    <div class="number-input">
+      <label for="people">👥 人数</label>
+      <input type="number" id="people" value="4" min="1" max="50">
+    </div>
+  </div>
+
+  <!-- ボタン -->
+  <button class="btn-primary" onclick="findRandom()">🎲 ランダムで1件決める</button>
+  <button class="btn-list"    onclick="showAll()">📋 条件に合う全店舗を見る</button>
+
+  <!-- 結果 -->
+  <div class="results" id="results"></div>
+
+  <div class="footer">慶應義塾大学 日吉キャンパス周辺</div>
+</div>
+
+<script>
+// ── データ ──────────────────────────────────────────────
+const restaurants = [
+  {
+    name: "ハマトラ", genre: "ラーメン", isRamen: true, hasTable: true,
+    hours: "10:30〜23:00", seats: "39席", note: "",
+    mapUrl: "https://maps.google.com/?q=ハマトラ+日吉+横浜市",
+    schedule: [{ days: [0,1,2,3,4,5,6], open: [10,30], close: [23,0] }],
+    closedDays: []
+  },
+  {
+    name: "武蔵家", genre: "ラーメン", isRamen: true, hasTable: false,
+    hours: "11:00〜01:00（金土02:00）月曜定休", seats: "カウンター14席", note: "月曜定休",
+    mapUrl: "https://maps.google.com/?q=武蔵家+日吉",
+    schedule: [
+      { days: [0,2,3,4], open: [11,0], close: [25,0] },
+      { days: [5,6],     open: [11,0], close: [26,0] }
+    ],
+    closedDays: [1]
+  },
+  {
+    name: "豚山", genre: "ラーメン", isRamen: true, hasTable: false,
+    hours: "11:00〜23:00", seats: "カウンター10席", note: "",
+    mapUrl: "https://maps.google.com/?q=豚山+日吉",
+    schedule: [{ days: [0,1,2,3,4,5,6], open: [11,0], close: [23,0] }],
+    closedDays: []
+  },
+  {
+    name: "大輝家", genre: "ラーメン", isRamen: true, hasTable: false,
+    hours: "朝〜24:00（水-土07:00〜）", seats: "カウンター11席", note: "",
+    mapUrl: "https://maps.google.com/?q=大輝家+日吉",
+    schedule: [
+      { days: [0,1],   open: [8,0], close: [24,0] },
+      { days: [3,4,5,6], open: [7,0], close: [24,0] }
+    ],
+    closedDays: []
+  },
+  {
+    name: "花木流味噌", genre: "ラーメン", isRamen: true, hasTable: true,
+    hours: "10:00〜01:00（金土02:00）", seats: "24席", note: "",
+    mapUrl: "https://maps.google.com/?q=花木流味噌+日吉",
+    schedule: [
+      { days: [0,1,2,3,4], open: [10,0], close: [25,0] },
+      { days: [5,6],        open: [10,0], close: [26,0] }
+    ],
+    closedDays: []
+  },
+  {
+    name: "麺屋こころ", genre: "ラーメン（まぜそば）", isRamen: true, hasTable: true,
+    hours: "11:30〜22:00（土日祝20:30）", seats: "—", note: "",
+    mapUrl: "https://maps.google.com/?q=麺屋こころ+日吉",
+    schedule: [
+      { days: [1,2,3,4,5], open: [11,30], close: [22,0] },
+      { days: [0,6],        open: [11,30], close: [20,30] }
+    ],
+    closedDays: []
+  },
+  {
+    name: "明日から本気出す", genre: "ラーメン", isRamen: true, hasTable: true,
+    hours: "11:00〜00:00", seats: "2Fあり", note: "",
+    mapUrl: "https://maps.google.com/?q=明日から本気出す+日吉",
+    schedule: [{ days: [0,1,2,3,4,5,6], open: [11,0], close: [24,0] }],
+    closedDays: []
+  },
+  {
+    name: "ドマーレ", genre: "パスタ", isRamen: false, hasTable: true,
+    hours: "11:30-15:30 / 17:00-22:00", seats: "16席", note: "",
+    mapUrl: "https://maps.google.com/?q=ドマーレ+日吉",
+    schedule: [
+      { days: [0,1,2,3,4,5,6], open: [11,30], close: [15,30] },
+      { days: [0,1,2,3,4,5,6], open: [17,0],  close: [22,0]  }
+    ],
+    closedDays: []
+  },
+  {
+    name: "くいしんぼ", genre: "ステーキ", isRamen: false, hasTable: true,
+    hours: "11:00〜22:30", seats: "—", note: "無休",
+    mapUrl: "https://maps.google.com/?q=くいしんぼ+日吉",
+    schedule: [{ days: [0,1,2,3,4,5,6], open: [11,0], close: [22,30] }],
+    closedDays: []
+  },
+  {
+    name: "沖縄そば", genre: "そば", isRamen: false, hasTable: true,
+    hours: "—（要確認）", seats: "—", note: "",
+    mapUrl: "https://maps.google.com/?q=沖縄そば+日吉",
+    schedule: null, closedDays: []
+  },
+  {
+    name: "小青連", genre: "中華", isRamen: false, hasTable: true,
+    hours: "11:00-15:00 / 17:00-23:00", seats: "50席", note: "無休",
+    mapUrl: "https://maps.google.com/?q=小青連+日吉",
+    schedule: [
+      { days: [0,1,2,3,4,5,6], open: [11,0], close: [15,0] },
+      { days: [0,1,2,3,4,5,6], open: [17,0], close: [23,0] }
+    ],
+    closedDays: []
+  },
+  {
+    name: "ナンカレー", genre: "カレー", isRamen: false, hasTable: true,
+    hours: "—（要確認）", seats: "27席", note: "貸切可",
+    mapUrl: "https://maps.google.com/?q=ナンカレー+日吉",
+    schedule: null, closedDays: []
+  },
+  {
+    name: "とんかつさくら", genre: "とんかつ", isRamen: false, hasTable: true,
+    hours: "11:00〜22:00", seats: "56席", note: "",
+    mapUrl: "https://maps.google.com/?q=とんかつさくら+日吉",
+    schedule: [{ days: [0,1,2,3,4,5,6], open: [11,0], close: [22,0] }],
+    closedDays: []
+  },
+  {
+    name: "魚丼", genre: "海鮮丼", isRamen: false, hasTable: false,
+    hours: "—", seats: "—", note: "テイクアウト専門", takeoutOnly: true,
+    mapUrl: "https://maps.google.com/?q=魚丼+日吉",
+    schedule: null, closedDays: []
+  },
+];
+
+// ── 時刻ユーティリティ ────────────────────────────────────
+function getNow() {
+  const now = new Date();
+  return {
+    day: now.getDay(),
+    h: now.getHours(),
+    m: now.getMinutes(),
+    total: now.getHours() * 60 + now.getMinutes()
+  };
+}
+
+// null = 不明 / true = 営業中 / false = 閉店
+function isOpen(r) {
+  if (!r.schedule) return null;
+  const { day, total } = getNow();
+  if (r.closedDays && r.closedDays.includes(day)) return false;
+  for (const s of r.schedule) {
+    if (!s.days.includes(day)) continue;
+    const openMin  = s.open[0]  * 60 + s.open[1];
+    const closeMin = s.close[0] * 60 + s.close[1];
+    if (total >= openMin && total < closeMin) return true;
+  }
+  return false;
+}
+
+function openBadge(r) {
+  const status = isOpen(r);
+  if (status === true)  return '<span class="badge badge-open">営業中</span>';
+  if (status === false) return '<span class="badge badge-closed">準備中/閉店</span>';
+  return '<span class="badge badge-unknown">時間要確認</span>';
+}
+
+// ── 時計 ─────────────────────────────────────────────────
+function updateClock() {
+  const now  = new Date();
+  const days = ["日","月","火","水","木","金","土"];
+  const d    = days[now.getDay()];
+  const h    = String(now.getHours()).padStart(2,"0");
+  const m    = String(now.getMinutes()).padStart(2,"0");
+  const s    = String(now.getSeconds()).padStart(2,"0");
+  document.getElementById("clock").textContent =
+    `${now.getMonth()+1}/${now.getDate()}（${d}） ${h}:${m}:${s}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ── フィルター ────────────────────────────────────────────
+function filter() {
+  const noRamen   = document.getElementById('noRamen').checked;
+  const needTable = document.getElementById('needTable').checked;
+  const openOnly  = document.getElementById('openOnly').checked;
+
+  return restaurants.filter(r => {
+    if (noRamen   && r.isRamen)          return false;
+    if (needTable && !r.hasTable)        return false;
+    if (openOnly  && isOpen(r) !== true) return false;
+    return true;
+  });
+}
+
+// ── カードHTML ────────────────────────────────────────────
+function renderCard(r, featured) {
+  const badges = [openBadge(r)];
+  if (r.isRamen)     badges.push('<span class="badge badge-ramen">ラーメン</span>');
+  if (r.hasTable)    badges.push('<span class="badge badge-table">テーブル席あり</span>');
+  if (r.takeoutOnly) badges.push('<span class="badge badge-takeout">テイクアウト専用</span>');
+
+  return `
+    <div class="result-card ${featured ? 'featured' : ''}">
+      <div class="card-top">
+        <div>
+          ${featured ? '<span class="lucky-tag">★ 今日はここ！</span><br><br>' : ''}
+          <a class="card-name-link" href="${r.mapUrl}" target="_blank" rel="noopener noreferrer">
+            📍 ${r.name}
+          </a>
+        </div>
+        <div class="badges">${badges.join('')}</div>
+      </div>
+      <div class="card-genre">${r.genre}</div>
+      <div class="divider"></div>
+      <div class="card-hours">🕐 ${r.hours}</div>
+      <div class="card-seats">💺 ${r.seats}${r.note ? ' · ' + r.note : ''}</div>
+    </div>`;
+}
+
+// ── ランダム ──────────────────────────────────────────────
+function findRandom() {
+  const filtered = filter();
+  const res = document.getElementById('results');
+  if (!filtered.length) {
+    res.innerHTML = '<div class="empty-state">条件に合うお店が見つかりませんでした 🥲<br>条件を緩めてみてください</div>';
+    return;
+  }
+  const pick = filtered[Math.floor(Math.random() * filtered.length)];
+  res.innerHTML = renderCard(pick, true);
+  res.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ── 全表示 ────────────────────────────────────────────────
+function showAll() {
+  const filtered = filter();
+  const res = document.getElementById('results');
+  if (!filtered.length) {
+    res.innerHTML = '<div class="empty-state">条件に合うお店が見つかりませんでした 🥲<br>条件を緩めてみてください</div>';
+    return;
+  }
+  res.innerHTML = filtered.map(r => renderCard(r, false)).join('');
+  res.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+</script>
+</body>
+</html>
